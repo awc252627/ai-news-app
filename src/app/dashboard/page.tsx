@@ -3,11 +3,14 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ArticleCard, ArticleCardSkeleton } from "@/components/article-card";
 import { CategoryBar } from "@/components/category-bar";
+import { CollectButton } from "@/components/collect-button";
+import { Pagination } from "@/components/pagination";
 import { ForbiddenNotice } from "@/components/forbidden-notice";
 import { SignInGate } from "@/components/sign-in-gate";
 import { getDashboardData } from "@/lib/articles";
 import { getAccess } from "@/lib/auth";
 import { parseCategoryFilter } from "@/lib/category-filter";
+import { parsePage } from "@/lib/pagination";
 
 export const metadata: Metadata = {
   title: "대시보드 · AI 뉴스 수집기",
@@ -33,8 +36,9 @@ async function DashboardContent({
   if (access === "signed-out") return <SignInGate />;
   if (access === "forbidden") return <ForbiddenNotice userId={userId} />;
 
-  const filter = parseCategoryFilter((await searchParams).category);
-  const data = await getDashboardData(filter);
+  const params = await searchParams;
+  const filter = parseCategoryFilter(params.category);
+  const data = await getDashboardData(filter, parsePage(params.page));
   const now = new Date();
 
   return (
@@ -45,11 +49,18 @@ async function DashboardContent({
         {data.articles.length === 0 ? (
           <EmptyState isFiltered={filter !== "all"} />
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {data.articles.map((article) => (
-              <ArticleCard key={article.id} article={article} now={now} />
-            ))}
-          </div>
+          <>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {data.articles.map((article) => (
+                <ArticleCard key={article.id} article={article} now={now} />
+              ))}
+            </div>
+            <Pagination
+              filter={filter}
+              page={data.page}
+              totalPages={data.totalPages}
+            />
+          </>
         )}
       </main>
     </>
@@ -63,7 +74,10 @@ function Header() {
         <span className="text-lg font-semibold tracking-tight">
           AI 뉴스 수집기
         </span>
-        <UserButton />
+        <div className="flex items-center gap-3">
+          <CollectButton />
+          <UserButton />
+        </div>
       </div>
     </header>
   );
@@ -71,11 +85,14 @@ function Header() {
 
 function EmptyState({ isFiltered }: { isFiltered: boolean }) {
   return (
-    <p className="py-20 text-center text-muted">
-      {isFiltered
-        ? "이 카테고리에는 기사가 없어요."
-        : "아직 가져온 뉴스가 없어요."}
-    </p>
+    <div className="flex flex-col items-center gap-4 py-20 text-center">
+      <p className="text-muted">
+        {isFiltered
+          ? "이 카테고리에는 기사가 없어요."
+          : "아직 가져온 뉴스가 없어요."}
+      </p>
+      {!isFiltered && <CollectButton />}
+    </div>
   );
 }
 

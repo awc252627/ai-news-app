@@ -22,7 +22,7 @@
 | 출처 | 피드 | 확인한 내용 |
 |---|---|---|
 | TechCrunch AI | https://techcrunch.com/category/artificial-intelligence/feed/ | RSS 2.0, 20건. 본문은 `description`의 발췌문(약 60~400자). 기사별 이미지 없음 |
-| The Verge AI | https://www.theverge.com/rss/ai-artificial-intelligence/index.xml | 미확인 (조회 도구가 접근하지 못함) |
+| The Verge AI | https://www.theverge.com/rss/ai-artificial-intelligence/index.xml | **Atom** (RSS 아님), `<entry>` 10건. `id`(guid), `link[rel=alternate]`, `published`, `author/name`, `summary`(끝이 `[…]`로 잘림). 전체 본문은 `content`에 있으나 쓰지 않는다 |
 
 ## 5. 사용자 흐름
 
@@ -40,6 +40,9 @@
 
 ### 6.2 뉴스 가져오기
 - '뉴스 가져오기'를 누를 때만 수집한다 (자동 수집 없음).
+- 게시일이 지난 24시간 안인 기사만 저장한다. 게시일이 없거나 해석할 수 없는 기사는 건너뛴다.
+- TechCrunch는 기본 User-Agent를 403으로 막으므로 앱 이름을 밝힌 User-Agent로 요청한다.
+- 번역·요약 전에는 `pending`으로 저장하고, 목록에는 원문 제목으로 보여 준다.
 - 두 피드 중 하나가 실패해도 다른 하나는 처리한다.
 - 출처+guid로 중복을 제거하고, 새 기사만 번역·요약한다.
 - 진행 상황과 실패 건수를 화면에 표시한다. 실패한 기사는 다음 실행 때 다시 시도한다.
@@ -132,6 +135,6 @@ Clerk 키, Neon 연결 문자열, Claude API 키, 노션 워크스페이스와 �
 
 ## 12. 미확인 사항과 위험
 
-- **The Verge 피드 구조:** 구현 3단계에서 먼저 확인한다.
+- **The Verge 피드 구조:** 확인 완료(Atom, 4장 참고).
 - **짧은 요약:** TechCrunch 발췌문이 짧아 요약이 빈약할 수 있다. 사용해 보고 부족하면 원문 읽기를 검토한다.
 - **노션 MCP 도구:** 페이지 생성 도구의 이름과 인자는 연결한 뒤 도구 목록(`tools/list`)으로 확인한다.
