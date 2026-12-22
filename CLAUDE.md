@@ -10,7 +10,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 화면(UI)을 만들거나 고칠 때는 `ui.md`(Tailwind 기반 스타일 가이드: 디자인 토큰, 대시보드 구조, 카테고리 줄, 뉴스 카드)를 먼저 읽고 따른다.
 
-아직 앱 코드는 없다. `src/app/`은 `create-next-app` 기본 화면이고, 패키지와 설정 파일만 준비되어 있다. 구현은 PRD 9장의 순서를 따른다.
+PRD 9장의 구현 순서(로그인·접근 제한, DB 스키마와 기본 카테고리, RSS 수집, Claude 번역·요약·분류, 카드 목록·필터, 카테고리 관리·재분류, 노션 저장)는 코드로 구현되어 있다. PRD 10장의 완료 기준은 아직 체크되지 않았다.
+
+- 주 화면은 `/dashboard`다. 루트(`/`, `src/app/page.tsx`)는 임시 화면이다.
+- 데이터 변경은 Route Handler 없이 Server Action(`src/app/dashboard/*actions.ts`)으로 한다.
+- UI 컴포넌트는 `src/components/`, DB 스키마는 `src/db/`, 로직은 `src/lib/`(`rss/`, `claude/`, `categories/`, `notion/`)에 있다.
 
 ## 명령어
 
@@ -36,7 +40,7 @@ npm run db:migrate   # DATABASE_URL에 적용
 - **카테고리:** DB의 `categories.description`이 분류 기준으로 프롬프트에 들어간다. 삭제하면 기사는 `categoryId = null`(미분류). 변경은 새 기사에만 적용되고, 기존 기사는 '전체 재분류'에서 재요약 없이 분류만 다시 한다.
 - **노션 저장:** 앱 서버가 `NOTION_TOKEN`으로 Notion REST API를 직접 호출한다(MCP와 Claude를 쓰지 않음). 코드는 `src/lib/notion/`. 데이터베이스 속성 이름은 `page.ts`의 `PROPERTY`와 같아야 한다. 원문 URL 조회와 `notionPageUrl`로 중복 저장을 막는다. `notion_connection` 테이블은 쓰지 않는다.
 - **접근 제한:** Clerk 로그인에 더해 `ALLOWED_CLERK_USER_ID`와 일치하는 계정만 모든 화면과 API를 통과시킨다.
-- **The Verge 피드**는 구조가 아직 확인되지 않았다. 파서를 작성하기 전에 실제 응답을 확인한다.
+- **피드 형식:** TechCrunch는 RSS 2.0, The Verge는 Atom이다(`src/lib/rss/feeds.ts`, PRD 4장).
 
 ## 이 Next.js 설정에서 주의할 점
 
