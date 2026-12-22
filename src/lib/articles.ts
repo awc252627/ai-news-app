@@ -64,6 +64,7 @@ export async function getDashboardData(
       publishedAt: articles.publishedAt,
       createdAt: articles.createdAt,
       notionPageUrl: articles.notionPageUrl,
+      status: articles.status,
       categoryName: categories.name,
     })
     .from(articles)

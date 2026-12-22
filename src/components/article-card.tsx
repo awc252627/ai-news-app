@@ -1,5 +1,6 @@
 import { formatRelativeTime, sourceLabel } from "@/lib/format";
 import type { DashboardArticle } from "@/lib/articles";
+import { SaveButton } from "./save-button";
 
 // ui.md 4장: 메타 줄 → 제목 → 요약 → 하단 동작
 export function ArticleCard({
@@ -35,29 +36,22 @@ export function ArticleCard({
           </p>
         )}
       </div>
-      <div className="mt-4 flex items-center justify-between border-t border-border pt-4">
+      <div className="mt-4 flex items-center justify-between gap-3 border-t border-border pt-4">
         <a
           href={article.url}
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`원문 보기: ${title}`}
-          className="rounded text-sm text-subtle hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="shrink-0 rounded text-sm text-subtle hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           원문 보기 ↗
         </a>
-        {article.notionPageUrl && (
-          <span className="flex items-center gap-2 text-sm">
-            <span className="font-medium text-success">✓ 저장됨</span>
-            <a
-              href={article.notionPageUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded text-subtle hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-            >
-              노션에서 열기 ↗
-            </a>
-          </span>
-        )}
+        <SaveButton
+          articleId={article.id}
+          title={title}
+          savedUrl={article.notionPageUrl}
+          isReady={article.status === "done"}
+        />
       </div>
     </article>
   );

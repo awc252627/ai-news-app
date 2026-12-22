@@ -139,7 +139,7 @@ TechCrunch · 2시간 전              [모델·연구]
 OpenAI, 새 추론 모델 공개
 요약 1~3줄 …
 ─────────────────────────────────
-원문 보기 ↗                  [notion 저장]
+원문 보기 ↗                   [뉴스 저장]
 ```
 
 - 컨테이너: `flex flex-col rounded-xl border border-border bg-surface p-5 transition-shadow hover:shadow-sm`.
@@ -149,24 +149,23 @@ OpenAI, 새 추론 모델 공개
 - **요약**: `mt-2 text-[15px] leading-relaxed text-muted break-keep`. 요약은 최대 3줄이므로 자르지 않는다.
 - **하단 동작**: `mt-auto flex items-center justify-between border-t border-border pt-4`. 요약 길이가 달라도 하단이 카드 아래에 붙도록 카드 본문에 `flex-1`을 둔다.
   - 왼쪽: '원문 보기 ↗' 링크(`text-sm text-subtle hover:text-foreground`), `target="_blank" rel="noopener noreferrer"`.
-  - 오른쪽: 'notion 저장' 버튼(보조 버튼).
+  - 오른쪽: '뉴스 저장' 버튼(보조 버튼).
 
 **저장 상태**
 
 | 상태 | 표시 |
 |---|---|
-| 저장 전 | 'notion 저장' 보조 버튼 |
+| 저장 전 | '뉴스 저장' 보조 버튼. 번역·요약 전 기사는 `disabled` |
 | 저장 중 | 같은 버튼을 `disabled`로 두고 스피너와 "저장 중…" |
-| 저장됨 | 버튼 대신 `text-sm font-medium text-success`로 "✓ 저장됨"과 노션 링크("노션에서 열기 ↗") |
-| 실패 | 버튼 아래 `text-xs text-danger`로 이유와 "다시 시도" |
-| 노션 연결 만료 | 버튼 대신 "노션을 다시 연결해 주세요" 링크(설정 화면으로) |
+| 저장됨 | `disabled` 버튼 "✓ 저장됨"(`text-success`)과 노션 링크("노션에서 열기 ↗") |
+| 실패 | 버튼은 그대로 두고 아래에 `text-xs text-danger`로 이유 |
 
 ## 5. 버튼
 
 | 종류 | 용도 | 클래스 |
 |---|---|---|
 | 주요 | 뉴스 가져오기 | `inline-flex h-9 items-center gap-2 rounded-lg bg-accent px-4 text-sm font-medium text-accent-foreground hover:bg-indigo-600 disabled:opacity-50` |
-| 보조 | notion 저장, 설정, 취소 | `inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-surface px-3.5 text-sm font-medium text-foreground hover:bg-stone-50 disabled:opacity-50` |
+| 보조 | 뉴스 저장, 설정, 취소 | `inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-surface px-3.5 text-sm font-medium text-foreground hover:bg-stone-50 disabled:opacity-50` |
 | 위험 | 카테고리 삭제 확정 | `inline-flex h-9 items-center rounded-lg bg-danger px-4 text-sm font-medium text-white hover:opacity-90` |
 
 - 모든 버튼에 포커스 링: `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`.
