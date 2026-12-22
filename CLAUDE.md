@@ -8,6 +8,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 개인용 AI 뉴스 수집 앱(RSS 수집 → Claude로 번역·요약·분류 → 노션 저장). 요구사항과 설계의 기준은 `PRD.md`(한국어)이며, 코드를 쓰기 전에 읽는다.
 
+화면(UI)을 만들거나 고칠 때는 `ui.md`(Tailwind 기반 스타일 가이드: 디자인 토큰, 대시보드 구조, 카테고리 줄, 뉴스 카드)를 먼저 읽고 따른다.
+
 아직 앱 코드는 없다. `src/app/`은 `create-next-app` 기본 화면이고, 패키지와 설정 파일만 준비되어 있다. 구현은 PRD 9장의 순서를 따른다.
 
 ## 명령어
