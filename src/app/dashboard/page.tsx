@@ -3,7 +3,11 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ArticleCard, ArticleCardSkeleton } from "@/components/article-card";
 import { CategoryBar } from "@/components/category-bar";
-import { CollectButton } from "@/components/collect-button";
+import {
+  CollectButton,
+  CollectProvider,
+  CollectStatus,
+} from "@/components/collect-button";
 import { Pagination } from "@/components/pagination";
 import { ForbiddenNotice } from "@/components/forbidden-notice";
 import { SignInGate } from "@/components/sign-in-gate";
@@ -42,7 +46,7 @@ async function DashboardContent({
   const now = new Date();
 
   return (
-    <>
+    <CollectProvider>
       <Header />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
         <CategoryBar data={data} selected={filter} />
@@ -63,7 +67,7 @@ async function DashboardContent({
           </>
         )}
       </main>
-    </>
+    </CollectProvider>
   );
 }
 
@@ -78,6 +82,7 @@ function Header() {
           <CollectButton />
           <UserButton />
         </div>
+        <CollectStatus />
       </div>
     </header>
   );

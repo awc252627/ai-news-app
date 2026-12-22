@@ -22,7 +22,11 @@ export async function getDashboardData(
   // 칩에 보여 줄 건수. 선택한 필터의 총 건수도 여기서 얻는다.
   const [categoryRows, countRows] = await Promise.all([
     db
-      .select({ id: categories.id, name: categories.name })
+      .select({
+        id: categories.id,
+        name: categories.name,
+        description: categories.description,
+      })
       .from(categories)
       .orderBy(categories.id),
     db

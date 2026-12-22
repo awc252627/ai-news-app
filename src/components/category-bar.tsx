@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { AddCategoryButton, EditCategoryButton } from "./category-manager";
+import { ReclassifyButton } from "./collect-button";
 import { categoryFilterHref, type CategoryFilter } from "@/lib/category-filter";
 import type { DashboardData } from "@/lib/articles";
 
@@ -38,27 +40,25 @@ export function CategoryBar({
     >
       {items.map((item) => {
         const isSelected = item.filter === selected;
+        const category = data.categories.find((c) => c.id === item.filter);
         return (
-          <Link
-            key={item.filter}
-            href={categoryFilterHref(item.filter)}
-            aria-current={isSelected ? "true" : undefined}
-            className={`${chipBase} ${isSelected ? chipSelected : chipIdle}`}
-          >
-            {item.label}
-            <span className="text-xs opacity-70">{item.total}</span>
-          </Link>
+          <span key={item.filter} className="inline-flex items-center">
+            <Link
+              href={categoryFilterHref(item.filter)}
+              aria-current={isSelected ? "true" : undefined}
+              className={`${chipBase} ${isSelected ? chipSelected : chipIdle}`}
+            >
+              {item.label}
+              <span className="text-xs opacity-70">{item.total}</span>
+            </Link>
+            {category && (
+              <EditCategoryButton category={category} isSelected={isSelected} />
+            )}
+          </span>
         );
       })}
-      {/* 카테고리 관리(추가·수정·삭제)는 구현 6단계에서 연결한다. */}
-      <button
-        type="button"
-        disabled
-        title="카테고리 관리는 아직 준비 중입니다"
-        className="rounded-full border border-dashed border-stone-300 px-3.5 py-1.5 text-sm font-medium text-subtle disabled:cursor-not-allowed disabled:opacity-60 dark:border-stone-600"
-      >
-        ＋ 카테고리 추가
-      </button>
+      <AddCategoryButton />
+      <ReclassifyButton />
     </div>
   );
 }

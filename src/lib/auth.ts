@@ -9,3 +9,12 @@ export async function getAccess() {
     userId,
   };
 }
+
+// Server Action은 직접 POST로도 호출된다. 거부해야 하면 이유를 돌려준다.
+export async function denyReason(): Promise<string | null> {
+  const { access } = await getAccess();
+  if (access === "allowed") return null;
+  return access === "signed-out"
+    ? "로그인이 필요해요."
+    : "이 계정은 사용할 수 없어요.";
+}

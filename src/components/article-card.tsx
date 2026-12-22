@@ -30,7 +30,7 @@ export function ArticleCard({
           {title}
         </h2>
         {article.summaryKo && (
-          <p className="mt-2 text-[15px] leading-relaxed break-keep text-muted">
+          <p className="mt-2 text-[15px] leading-relaxed break-keep whitespace-pre-line text-muted">
             {article.summaryKo}
           </p>
         )}

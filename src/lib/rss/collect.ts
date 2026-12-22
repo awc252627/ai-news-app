@@ -1,3 +1,4 @@
+import { desc, inArray, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { articles } from "@/db/schema";
 import { collectFeeds } from "./collect-feeds";
@@ -13,15 +14,17 @@ export type CollectSummary = {
     error?: string;
   }>;
   totalInserted: number;
+  // 번역·요약할 기사. 이전 실행에서 남았거나 실패한 것도 포함한다.
+  pendingIds: number[];
 };
 
-// 지난 24시간 기사를 읽어 articles에 저장한다. 번역·요약·분류는 하지 않는다.
+// 지난 24시간 기사를 읽어 articles에 저장한다. 번역·요약·분류는 lib/claude에서 이어서 한다.
 export async function collectNews(now: Date): Promise<CollectSummary> {
   const results = await collectFeeds(now);
   const rows = results.flatMap((result) => result.items);
 
   // (source, guid) 유니크 제약으로 중복을 걸러내므로 여러 번 실행해도 안전하다.
-  // status는 기본값 'pending'. 번역·요약은 4단계에서 채운다.
+  // status는 기본값 'pending'.
   const inserted =
     rows.length === 0
       ? []
@@ -46,6 +49,12 @@ export async function collectNews(now: Date): Promise<CollectSummary> {
     insertedBySource.set(row.source, (insertedBySource.get(row.source) ?? 0) + 1);
   }
 
+  const unfinished = await db
+    .select({ id: articles.id })
+    .from(articles)
+    .where(inArray(articles.status, ["pending", "failed"]))
+    .orderBy(sql`${articles.publishedAt} desc nulls last`, desc(articles.id));
+
   return {
     perSource: results.map((result) => {
       const count = insertedBySource.get(result.source) ?? 0;
@@ -59,5 +68,6 @@ export async function collectNews(now: Date): Promise<CollectSummary> {
       };
     }),
     totalInserted: inserted.length,
+    pendingIds: unfinished.map((row) => row.id),
   };
 }

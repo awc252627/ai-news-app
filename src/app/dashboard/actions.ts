@@ -1,7 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getAccess } from "@/lib/auth";
+import { denyReason } from "@/lib/auth";
+import { BATCH_SIZE, isBatchOfIds } from "@/lib/claude/constants";
+import { processBatch } from "@/lib/claude/process-batch";
+import type { BatchOutcome } from "@/lib/claude/run-batch";
 import { type CollectSummary, collectNews } from "@/lib/rss/collect";
 
 export type CollectResult =
@@ -9,17 +12,8 @@ export type CollectResult =
   | { ok: false; error: string };
 
 export async function collectNewsAction(): Promise<CollectResult> {
-  // Server Action은 직접 POST로도 호출된다. 데이터를 다루기 전에 반드시 확인한다.
-  const { access } = await getAccess();
-  if (access !== "allowed") {
-    return {
-      ok: false,
-      error:
-        access === "signed-out"
-          ? "로그인이 필요해요."
-          : "이 계정은 사용할 수 없어요.",
-    };
-  }
+  const denied = await denyReason();
+  if (denied) return { ok: false, error: denied };
 
   try {
     const summary = await collectNews(new Date());
@@ -28,5 +22,27 @@ export async function collectNewsAction(): Promise<CollectResult> {
   } catch (error) {
     console.error("뉴스 수집 실패", error);
     return { ok: false, error: "뉴스를 저장하지 못했어요." };
+  }
+}
+
+export type ProcessResult =
+  | { ok: true; outcome: BatchOutcome }
+  | { ok: false; error: string };
+
+export async function processArticlesAction(
+  ids: number[],
+): Promise<ProcessResult> {
+  const denied = await denyReason();
+  if (denied) return { ok: false, error: denied };
+
+  if (!isBatchOfIds(ids, BATCH_SIZE)) return { ok: false, error: "잘못된 요청이에요." };
+
+  try {
+    const outcome = await processBatch(ids);
+    revalidatePath("/dashboard");
+    return { ok: true, outcome };
+  } catch (error) {
+    console.error("번역·요약 실패", error);
+    return { ok: false, error: "번역·요약 결과를 저장하지 못했어요." };
   }
 }
