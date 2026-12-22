@@ -1,0 +1,101 @@
+import { UserButton } from "@clerk/nextjs";
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { ArticleCard, ArticleCardSkeleton } from "@/components/article-card";
+import { CategoryBar } from "@/components/category-bar";
+import { ForbiddenNotice } from "@/components/forbidden-notice";
+import { SignInGate } from "@/components/sign-in-gate";
+import { getDashboardData } from "@/lib/articles";
+import { getAccess } from "@/lib/auth";
+import { parseCategoryFilter } from "@/lib/category-filter";
+
+export const metadata: Metadata = {
+  title: "대시보드 · AI 뉴스 수집기",
+};
+
+export default function DashboardPage({
+  searchParams,
+}: PageProps<"/dashboard">) {
+  return (
+    <Suspense fallback={<DashboardSkeleton />}>
+      <DashboardContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function DashboardContent({
+  searchParams,
+}: {
+  searchParams: PageProps<"/dashboard">["searchParams"];
+}) {
+  // 화면마다 직접 확인한다. proxy는 API만 막는다.
+  const { access, userId } = await getAccess();
+  if (access === "signed-out") return <SignInGate />;
+  if (access === "forbidden") return <ForbiddenNotice userId={userId} />;
+
+  const filter = parseCategoryFilter((await searchParams).category);
+  const data = await getDashboardData(filter);
+  const now = new Date();
+
+  return (
+    <>
+      <Header />
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
+        <CategoryBar data={data} selected={filter} />
+        {data.articles.length === 0 ? (
+          <EmptyState isFiltered={filter !== "all"} />
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {data.articles.map((article) => (
+              <ArticleCard key={article.id} article={article} now={now} />
+            ))}
+          </div>
+        )}
+      </main>
+    </>
+  );
+}
+
+function Header() {
+  return (
+    <header className="sticky top-0 z-10 border-b border-border bg-surface/90 backdrop-blur">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
+        <span className="text-lg font-semibold tracking-tight">
+          AI 뉴스 수집기
+        </span>
+        <UserButton />
+      </div>
+    </header>
+  );
+}
+
+function EmptyState({ isFiltered }: { isFiltered: boolean }) {
+  return (
+    <p className="py-20 text-center text-muted">
+      {isFiltered
+        ? "이 카테고리에는 기사가 없어요."
+        : "아직 가져온 뉴스가 없어요."}
+    </p>
+  );
+}
+
+function DashboardSkeleton() {
+  return (
+    <>
+      <header className="border-b border-border bg-surface">
+        <div className="mx-auto flex h-14 max-w-6xl items-center px-4 sm:px-6">
+          <span className="text-lg font-semibold tracking-tight">
+            AI 뉴스 수집기
+          </span>
+        </div>
+      </header>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 6 }, (_, i) => (
+            <ArticleCardSkeleton key={i} />
+          ))}
+        </div>
+      </main>
+    </>
+  );
+}

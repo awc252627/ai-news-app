@@ -1,5 +1,6 @@
-import { SignOutButton, UserButton } from "@clerk/nextjs";
+import { UserButton } from "@clerk/nextjs";
 import { Suspense } from "react";
+import { ForbiddenNotice } from "@/components/forbidden-notice";
 import { SignInGate } from "@/components/sign-in-gate";
 import { getAccess } from "@/lib/auth";
 
@@ -16,21 +17,7 @@ async function HomeContent() {
 
   if (access === "signed-out") return <SignInGate />;
 
-  if (access === "forbidden") {
-    return (
-      <main className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
-        <h1 className="text-2xl font-semibold">접근할 수 없는 계정입니다</h1>
-        <p>
-          본인 계정이라면 아래 ID를 <code>.env.local</code>의{" "}
-          <code>ALLOWED_CLERK_USER_ID</code>에 넣고 개발 서버를 다시 시작하세요.
-        </p>
-        <code className="select-all">{userId}</code>
-        <SignOutButton>
-          <button className="cursor-pointer underline">로그아웃</button>
-        </SignOutButton>
-      </main>
-    );
-  }
+  if (access === "forbidden") return <ForbiddenNotice userId={userId} />;
 
   return (
     <>
