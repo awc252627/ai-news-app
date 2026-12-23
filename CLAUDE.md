@@ -33,6 +33,13 @@ npm run db:migrate   # DATABASE_URL에 적용
 - 테스트는 `src/**/*.test.ts`만 수집하고 Node 환경에서 실행한다(`.tsx`와 DOM 테스트는 설정되어 있지 않다).
 - 환경 변수 목록은 `.env.example`, 실제 값은 `.env.local`.
 
+## Claude Code 명령
+
+`.claude/commands/`에 있다.
+
+- `/news-workflow [브랜치 이름]`: 새 기능 개발 흐름. main 확인 → 브랜치 생성 → 기술 스택·컨벤션 안내 → '완료'/'done' 입력 시 변경 파일 표시와 커밋 메시지 제안 → 병합 → 작업 요약. 커밋과 병합은 확인을 받은 뒤 하고, push는 요청할 때만 한다.
+- `/new-branch <브랜치 이름>`: main으로 이동해 브랜치만 만든다.
+
 ## 아키텍처 (PRD 기준 설계)
 
 - **수집 흐름:** '뉴스 가져오기' 버튼 → 두 RSS 피드를 각각 독립적으로 처리(한쪽 실패 허용) → `(source, guid)`로 중복 제거 → 새 기사만 Claude 호출 → `articles`에 상태와 함께 저장. 실패한 기사는 다음 실행 때 다시 시도한다. 자동·예약 수집은 없다.
