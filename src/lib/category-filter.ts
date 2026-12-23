@@ -14,8 +14,16 @@ export function parseCategoryFilter(
   return "all";
 }
 
-export function categoryFilterHref(filter: CategoryFilter): string {
-  if (filter === "all") return "/dashboard";
-  const param = filter === "uncategorized" ? UNCATEGORIZED_PARAM : filter;
-  return `/dashboard?category=${param}`;
+// query는 키워드 검색어(?q=). 카테고리를 바꿔도 검색은 유지한다.
+export function categoryFilterHref(filter: CategoryFilter, query = ""): string {
+  const params = new URLSearchParams();
+  if (filter !== "all") {
+    params.set(
+      "category",
+      filter === "uncategorized" ? UNCATEGORIZED_PARAM : String(filter),
+    );
+  }
+  if (query) params.set("q", query);
+  const search = params.toString();
+  return search ? `/dashboard?${search}` : "/dashboard";
 }

@@ -15,8 +15,12 @@ export function totalPagesOf(total: number): number {
 }
 
 // 1페이지는 page 값을 붙이지 않는다.
-export function dashboardHref(filter: CategoryFilter, page: number): string {
-  const base = categoryFilterHref(filter);
+export function dashboardHref(
+  filter: CategoryFilter,
+  page: number,
+  query = "",
+): string {
+  const base = categoryFilterHref(filter, query);
   if (page <= 1) return base;
   return `${base}${base.includes("?") ? "&" : "?"}page=${page}`;
 }

@@ -15,10 +15,12 @@ export function Pagination({
   filter,
   page,
   totalPages,
+  query,
 }: {
   filter: CategoryFilter;
   page: number;
   totalPages: number;
+  query: string;
 }) {
   if (totalPages <= 1) return null;
 
@@ -29,7 +31,7 @@ export function Pagination({
     >
       {page > 1 ? (
         <Link
-          href={dashboardHref(filter, page - 1)}
+          href={dashboardHref(filter, page - 1, query)}
           className={`${itemBase} ${itemIdle}`}
         >
           이전
@@ -48,7 +50,7 @@ export function Pagination({
         ) : (
           <Link
             key={item}
-            href={dashboardHref(filter, item)}
+            href={dashboardHref(filter, item, query)}
             aria-label={`${item}페이지`}
             aria-current={item === page ? "page" : undefined}
             className={`${itemBase} ${item === page ? itemCurrent : itemIdle}`}
@@ -60,7 +62,7 @@ export function Pagination({
 
       {page < totalPages ? (
         <Link
-          href={dashboardHref(filter, page + 1)}
+          href={dashboardHref(filter, page + 1, query)}
           className={`${itemBase} ${itemIdle}`}
         >
           다음

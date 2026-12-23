@@ -1,5 +1,6 @@
 import { UserButton } from "@clerk/nextjs";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { ArticleCard, ArticleCardSkeleton } from "@/components/article-card";
 import { CategoryBar } from "@/components/category-bar";
@@ -10,11 +11,17 @@ import {
 } from "@/components/collect-button";
 import { Pagination } from "@/components/pagination";
 import { ForbiddenNotice } from "@/components/forbidden-notice";
+import { SearchForm } from "@/components/search-form";
 import { SignInGate } from "@/components/sign-in-gate";
 import { getDashboardData } from "@/lib/articles";
 import { getAccess } from "@/lib/auth";
-import { parseCategoryFilter } from "@/lib/category-filter";
+import {
+  categoryFilterHref,
+  parseCategoryFilter,
+  type CategoryFilter,
+} from "@/lib/category-filter";
 import { parsePage } from "@/lib/pagination";
+import { parseSearchQuery } from "@/lib/search";
 
 export const metadata: Metadata = {
   title: "대시보드 · AI 뉴스 수집기",
@@ -42,16 +49,18 @@ async function DashboardContent({
 
   const params = await searchParams;
   const filter = parseCategoryFilter(params.category);
-  const data = await getDashboardData(filter, parsePage(params.page));
+  const query = parseSearchQuery(params.q);
+  const data = await getDashboardData(filter, parsePage(params.page), query);
   const now = new Date();
 
   return (
     <CollectProvider>
       <Header />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
-        <CategoryBar data={data} selected={filter} />
+        <CategoryBar data={data} selected={filter} query={query} />
+        <SearchForm filter={filter} query={query} />
         {data.articles.length === 0 ? (
-          <EmptyState isFiltered={filter !== "all"} />
+          <EmptyState filter={filter} query={query} />
         ) : (
           <>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -63,6 +72,7 @@ async function DashboardContent({
               filter={filter}
               page={data.page}
               totalPages={data.totalPages}
+              query={query}
             />
           </>
         )}
@@ -88,7 +98,28 @@ function Header() {
   );
 }
 
-function EmptyState({ isFiltered }: { isFiltered: boolean }) {
+function EmptyState({
+  filter,
+  query,
+}: {
+  filter: CategoryFilter;
+  query: string;
+}) {
+  if (query) {
+    return (
+      <div className="flex flex-col items-center gap-4 py-20 text-center">
+        <p className="text-muted">검색 결과가 없어요.</p>
+        <Link
+          href={categoryFilterHref(filter)}
+          className="rounded text-sm text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          검색 해제
+        </Link>
+      </div>
+    );
+  }
+
+  const isFiltered = filter !== "all";
   return (
     <div className="flex flex-col items-center gap-4 py-20 text-center">
       <p className="text-muted">

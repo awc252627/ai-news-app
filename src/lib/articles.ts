@@ -1,8 +1,19 @@
-import { and, count, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import {
+  and,
+  count,
+  desc,
+  eq,
+  ilike,
+  inArray,
+  isNull,
+  or,
+  sql,
+} from "drizzle-orm";
 import { db } from "@/db";
 import { articles, categories } from "@/db/schema";
 import type { CategoryFilter } from "./category-filter";
 import { PAGE_SIZE, totalPagesOf } from "./pagination";
+import { searchPatterns } from "./search";
 
 // 실패한 기사는 숨긴다(다음 수집 때 다시 처리된다). 번역·요약 전의 대기(pending) 기사는
 // 원문 제목으로 보여 준다(카드가 titleKo가 없으면 titleOriginal을 쓴다).
@@ -11,7 +22,20 @@ const isVisible = inArray(articles.status, ["done", "pending"]);
 export async function getDashboardData(
   filter: CategoryFilter,
   requestedPage: number,
+  query = "",
 ) {
+  // 단어가 여러 개면 모두 들어 있어야 한다. 각 단어는 한국어 제목·원문 제목·요약 중 한 곳에 있으면 된다.
+  const matchesQuery = and(
+    isVisible,
+    ...searchPatterns(query).map((pattern) =>
+      or(
+        ilike(articles.titleKo, pattern),
+        ilike(articles.titleOriginal, pattern),
+        ilike(articles.summaryKo, pattern),
+      ),
+    ),
+  );
+
   const filterCondition =
     filter === "all"
       ? undefined
@@ -32,7 +56,7 @@ export async function getDashboardData(
     db
       .select({ categoryId: articles.categoryId, total: count() })
       .from(articles)
-      .where(isVisible)
+      .where(matchesQuery)
       .groupBy(articles.categoryId),
   ]);
 
@@ -69,7 +93,7 @@ export async function getDashboardData(
     })
     .from(articles)
     .leftJoin(categories, eq(articles.categoryId, categories.id))
-    .where(and(isVisible, filterCondition))
+    .where(and(matchesQuery, filterCondition))
     // 최신순. 게시일을 모르는 기사는 맨 뒤로 보낸다. id로 순서를 고정해 페이지가 겹치지 않게 한다.
     .orderBy(sql`${articles.publishedAt} desc nulls last`, desc(articles.id))
     .limit(PAGE_SIZE)

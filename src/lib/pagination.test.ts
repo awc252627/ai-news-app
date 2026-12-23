@@ -42,6 +42,10 @@ describe("dashboardHref", () => {
     expect(dashboardHref(3, 1)).toBe("/dashboard?category=3");
   });
 
+  it("검색어를 유지한다", () => {
+    expect(dashboardHref("all", 2, "gpt")).toBe("/dashboard?q=gpt&page=2");
+  });
+
   it("필터가 있으면 &로 잇는다", () => {
     expect(dashboardHref("all", 2)).toBe("/dashboard?page=2");
     expect(dashboardHref(3, 2)).toBe("/dashboard?category=3&page=2");

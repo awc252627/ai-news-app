@@ -14,9 +14,11 @@ const chipSelected = "border-accent bg-accent text-accent-foreground";
 export function CategoryBar({
   data,
   selected,
+  query,
 }: {
   data: Pick<DashboardData, "categories" | "allTotal" | "uncategorizedTotal">;
   selected: CategoryFilter;
+  query: string;
 }) {
   const items: { filter: CategoryFilter; label: string; total: number }[] = [
     { filter: "all", label: "전체", total: data.allTotal },
@@ -44,7 +46,7 @@ export function CategoryBar({
         return (
           <span key={item.filter} className="inline-flex items-center">
             <Link
-              href={categoryFilterHref(item.filter)}
+              href={categoryFilterHref(item.filter, query)}
               aria-current={isSelected ? "true" : undefined}
               className={`${chipBase} ${isSelected ? chipSelected : chipIdle}`}
             >

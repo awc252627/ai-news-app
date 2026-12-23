@@ -35,6 +35,11 @@ describe("categoryFilterHref", () => {
     );
     expect(categoryFilterHref(4)).toBe("/dashboard?category=4");
   });
+
+  it("검색어를 함께 담는다", () => {
+    expect(categoryFilterHref("all", "a&b c")).toBe("/dashboard?q=a%26b+c");
+    expect(categoryFilterHref(4, "gpt")).toBe("/dashboard?category=4&q=gpt");
+  });
 });
 
 describe("formatRelativeTime", () => {
