@@ -1,5 +1,6 @@
 import { formatRelativeTime, sourceLabel } from "@/lib/format";
 import type { DashboardArticle } from "@/lib/articles";
+import { DeleteButton } from "./delete-button";
 import { SaveButton } from "./save-button";
 
 // ui.md 4장: 메타 줄 → 제목 → 요약 → 하단 동작
@@ -23,9 +24,12 @@ export function ArticleCard({
               {formatRelativeTime(date, now)}
             </time>
           </p>
-          <span className="shrink-0 rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-medium text-muted dark:bg-stone-800">
-            {article.categoryName ?? "미분류"}
-          </span>
+          <div className="flex shrink-0 items-center gap-2">
+            <span className="rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-medium text-muted dark:bg-stone-800">
+              {article.categoryName ?? "미분류"}
+            </span>
+            <DeleteButton articleId={article.id} title={title} />
+          </div>
         </div>
         <h2 className="mt-3 line-clamp-3 text-lg leading-snug font-semibold break-keep">
           {title}

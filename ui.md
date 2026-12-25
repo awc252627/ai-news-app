@@ -136,7 +136,7 @@
 구조는 위에서 아래로: 메타 줄 → 제목 → 요약 → 하단 동작.
 
 ```
-TechCrunch · 2시간 전              [모델·연구]
+TechCrunch · 2시간 전           [모델·연구] ✕
 OpenAI, 새 추론 모델 공개
 요약 1~3줄 …
 ─────────────────────────────────
@@ -144,7 +144,8 @@ OpenAI, 새 추론 모델 공개
 ```
 
 - 컨테이너: `flex flex-col rounded-xl border border-border bg-surface p-5 transition-shadow hover:shadow-sm`.
-- **메타 줄**: 왼쪽에 `출처 · 게시일`(`text-xs text-subtle`), 오른쪽에 카테고리 배지. 게시일은 상대 시간("2시간 전")을 쓰고 `<time dateTime>`에 정확한 값을 넣는다.
+- **메타 줄**: 왼쪽에 `출처 · 게시일`(`text-xs text-subtle`), 오른쪽에 카테고리 배지와 삭제(✕) 버튼. 게시일은 상대 시간("2시간 전")을 쓰고 `<time dateTime>`에 정확한 값을 넣는다.
+- **삭제 버튼**: 카드 오른쪽 상단의 아이콘 버튼(`size-9`, `text-subtle hover:text-danger`, `aria-label` 필수). 확인창 없이 바로 삭제하고, 삭제 중에는 스피너, 실패하면 버튼 아래에 `text-xs text-danger`로 이유를 보여 준다.
 - **카테고리 배지**: `rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-medium text-muted`(다크에서는 `dark:bg-stone-800`). 미분류는 같은 모양에 글자만 "미분류".
 - **제목**: 한국어 제목, `mt-3 text-lg font-semibold leading-snug break-keep`. 제목은 3줄까지(`line-clamp-3`).
 - **요약**: `mt-2 text-[15px] leading-relaxed text-muted break-keep`. 요약은 최대 3줄이므로 자르지 않는다.
