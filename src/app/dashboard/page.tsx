@@ -10,10 +10,11 @@ import {
   CollectStatus,
 } from "@/components/collect-button";
 import { Pagination } from "@/components/pagination";
+import { RetryButton } from "@/components/retry-button";
 import { ForbiddenNotice } from "@/components/forbidden-notice";
 import { SearchForm } from "@/components/search-form";
 import { SignInGate } from "@/components/sign-in-gate";
-import { getDashboardData } from "@/lib/articles";
+import { getArticles, getDashboardData } from "@/lib/articles";
 import { getAccess } from "@/lib/auth";
 import {
   categoryFilterHref,
@@ -22,6 +23,8 @@ import {
 } from "@/lib/category-filter";
 import { parsePage } from "@/lib/pagination";
 import { parseSearchQuery } from "@/lib/search";
+
+const SKELETON_CARD_COUNT = 6;
 
 export const metadata: Metadata = {
   title: "대시보드 · AI 뉴스 수집기",
@@ -51,7 +54,6 @@ async function DashboardContent({
   const filter = parseCategoryFilter(params.category);
   const query = parseSearchQuery(params.q);
   const data = await getDashboardData(filter, parsePage(params.page), query);
-  const now = new Date();
 
   return (
     <CollectProvider>
@@ -64,25 +66,73 @@ async function DashboardContent({
         </p>
         <CategoryBar data={data} selected={filter} query={query} />
         <SearchForm filter={filter} query={query} />
-        {data.articles.length === 0 ? (
-          <EmptyState filter={filter} query={query} />
-        ) : (
-          <>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {data.articles.map((article) => (
-                <ArticleCard key={article.id} article={article} now={now} />
-              ))}
-            </div>
-            <Pagination
-              filter={filter}
-              page={data.page}
-              totalPages={data.totalPages}
-              query={query}
-            />
-          </>
-        )}
+        {/* key: 카테고리·검색·페이지가 바뀌면 이전 카드 대신 스켈레톤을 다시 보여 준다. */}
+        <Suspense
+          key={JSON.stringify([filter, data.page, query])}
+          fallback={<ArticleGridSkeleton />}
+        >
+          <ArticleList filter={filter} page={data.page} query={query} />
+        </Suspense>
+        <Pagination
+          filter={filter}
+          page={data.page}
+          totalPages={data.totalPages}
+          query={query}
+        />
       </main>
     </CollectProvider>
+  );
+}
+
+async function ArticleList({
+  filter,
+  page,
+  query,
+}: {
+  filter: CategoryFilter;
+  page: number;
+  query: string;
+}) {
+  let articles;
+  try {
+    articles = await getArticles(filter, page, query);
+  } catch (error) {
+    // 목록만 실패하면 카테고리 줄과 검색창은 남긴다.
+    console.error("뉴스 목록 조회 실패", error);
+    return (
+      <div className="flex flex-col items-center gap-4 py-20 text-center">
+        <p role="alert" className="text-danger">
+          뉴스를 불러오지 못했어요.
+        </p>
+        <RetryButton />
+      </div>
+    );
+  }
+  if (articles.length === 0) {
+    return <EmptyState filter={filter} query={query} />;
+  }
+
+  const now = new Date();
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {articles.map((article) => (
+        <ArticleCard key={article.id} article={article} now={now} />
+      ))}
+    </div>
+  );
+}
+
+function ArticleGridSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-label="뉴스를 불러오는 중"
+      className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+    >
+      {Array.from({ length: SKELETON_CARD_COUNT }, (_, i) => (
+        <ArticleCardSkeleton key={i} />
+      ))}
+    </div>
   );
 }
 
@@ -148,11 +198,7 @@ function DashboardSkeleton() {
         </div>
       </header>
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 6 }, (_, i) => (
-            <ArticleCardSkeleton key={i} />
-          ))}
-        </div>
+        <ArticleGridSkeleton />
       </main>
     </>
   );
