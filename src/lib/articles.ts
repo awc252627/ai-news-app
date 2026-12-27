@@ -44,7 +44,7 @@ export async function getDashboardData(
         : eq(articles.categoryId, filter);
 
   // 칩에 보여 줄 건수. 선택한 필터의 총 건수도 여기서 얻는다.
-  const [categoryRows, countRows] = await Promise.all([
+  const [categoryRows, countRows, [{ totalCount }]] = await Promise.all([
     db
       .select({
         id: categories.id,
@@ -58,6 +58,8 @@ export async function getDashboardData(
       .from(articles)
       .where(matchesQuery)
       .groupBy(articles.categoryId),
+    // 상단 배지용. 검색·필터와 상관없이 화면에 보일 수 있는 전체 건수다.
+    db.select({ totalCount: count() }).from(articles).where(isVisible),
   ]);
 
   const countByCategory = new Map(
@@ -107,6 +109,7 @@ export async function getDashboardData(
     })),
     uncategorizedTotal,
     allTotal,
+    totalCount,
     page,
     totalPages,
   };

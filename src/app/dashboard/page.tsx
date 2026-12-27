@@ -57,6 +57,11 @@ async function DashboardContent({
     <CollectProvider>
       <Header />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
+        <p className="mb-4">
+          <span className="inline-flex rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-medium text-muted dark:bg-stone-800">
+            총 {data.totalCount.toLocaleString("ko-KR")}개의 뉴스
+          </span>
+        </p>
         <CategoryBar data={data} selected={filter} query={query} />
         <SearchForm filter={filter} query={query} />
         {data.articles.length === 0 ? (
