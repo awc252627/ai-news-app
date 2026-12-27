@@ -10,7 +10,7 @@
 
 1. **읽기가 먼저다.** 한국어 제목과 요약이 가장 눈에 띄어야 한다. 장식은 최소로 한다.
 2. **한 화면에 한 가지 강조.** 가장 강한 색(액센트)은 '뉴스 가져오기' 버튼과 선택된 카테고리에만 쓴다.
-3. **여백으로 구분한다.** 테두리와 그림자를 겹쳐 쓰지 않는다. 카드는 얇은 테두리만 쓰고, 그림자는 마우스를 올렸을 때만 살짝 준다.
+3. **여백으로 구분한다.** 테두리와 그림자를 겹쳐 쓰지 않는다. 카드는 얇은 테두리만 쓰고, 그림자는 마우스를 올렸을 때만 준다.
 4. **상태는 말로도 알린다.** 색만으로 상태를 전달하지 않는다(저장됨, 실패 등은 글자나 아이콘을 함께 쓴다).
 
 ## 2. 디자인 토큰
@@ -24,15 +24,15 @@
 | `background` | `#fafaf9` | `#0c0a09` | 페이지 배경 |
 | `surface` | `#ffffff` | `#1c1917` | 카드, 헤더, 입력창 |
 | `foreground` | `#1c1917` | `#fafaf9` | 본문, 제목 |
-| `muted` | `#57534e` | `#a8a29e` | 요약, 보조 텍스트 |
-| `subtle` | `#78716c` | `#78716c` | 출처, 날짜, 플레이스홀더 |
+| `muted` | `#57534e` | `#d6d3d1` | 요약, 보조 텍스트 |
+| `subtle` | `#78716c` | `#a8a29e` | 출처, 날짜, 플레이스홀더 |
 | `border` | `#e7e5e4` | `#292524` | 카드·칩·입력창 테두리 |
 | `accent` | `#4f46e5` | `#818cf8` | 주요 버튼, 선택된 카테고리, 포커스 링 |
 | `accent-foreground` | `#ffffff` | `#1e1b4b` | 액센트 배경 위의 글자 |
 | `success` | `#15803d` | `#4ade80` | '저장됨' |
 | `danger` | `#b91c1c` | `#f87171` | 실패, 삭제 |
 
-- 본문 글자와 배경의 대비는 4.5:1 이상을 유지한다. `subtle`은 14px 이상 글자에만 쓴다.
+- 본문 글자와 배경의 대비는 4.5:1 이상을 유지한다. `subtle`은 게시일·플레이스홀더 같은 보조 정보에만 쓴다.
 - 중립색은 Tailwind의 `stone` 계열을 기준으로 하고, 액센트는 `indigo` 계열이다.
 
 ### 글꼴
@@ -53,16 +53,16 @@
 | 용도 | 클래스 |
 |---|---|
 | 앱 이름 | `text-lg font-semibold tracking-tight` |
-| 카드 제목 | `text-lg font-semibold leading-snug` |
-| 카드 요약 | `text-[15px] leading-relaxed text-muted` |
+| 카드 제목 | `text-[19px] leading-[1.45] font-bold tracking-[-0.01em]` |
+| 카드 요약 | `text-[15px] leading-[1.7] text-muted` |
 | 카테고리 칩, 버튼 | `text-sm font-medium` |
-| 출처, 날짜 | `text-xs text-subtle` |
+| 출처 / 날짜 | `text-xs font-semibold text-foreground` / `text-xs text-subtle` |
 
 ### 모서리와 간격
 
 - 카드 `rounded-xl`, 버튼 `rounded-lg`, 칩 `rounded-full`.
 - 간격은 4의 배수(`gap-2`, `gap-4`, `p-5`, `p-6`)만 쓴다.
-- 카드 안쪽 여백은 `p-5`, 카드 사이 간격은 `gap-4`.
+- 카드 안쪽 여백은 `p-6`, 카드 사이 간격은 `gap-4`.
 
 ## 3. 화면 구조
 
@@ -147,14 +147,15 @@ OpenAI, 새 추론 모델 공개
 원문 보기 ↗                   [뉴스 저장]
 ```
 
-- 컨테이너: `flex flex-col rounded-xl border border-border bg-surface p-5 transition-shadow hover:shadow-sm`.
-- **메타 줄**: 왼쪽에 `출처 · 게시일`(`text-xs text-subtle`), 오른쪽에 카테고리 배지와 삭제(✕) 버튼. 게시일은 상대 시간("2시간 전")을 쓰고 `<time dateTime>`에 정확한 값을 넣는다.
+- 컨테이너: `flex flex-col rounded-xl border border-border bg-surface p-6`.
+- **hover**: 2px 떠오르고(`-translate-y-0.5`) 테두리가 진해지며 옅은 그림자가 생긴다. `motion-reduce`에서는 움직이지 않는다.
+- **메타 줄**: 왼쪽에 출처(진하게)와 게시일(옅게)을 간격으로 구분해, 오른쪽에 카테고리 배지와 삭제(✕) 버튼. 게시일은 상대 시간("2시간 전")을 쓰고 `<time dateTime>`에 정확한 값을 넣는다.
 - **삭제 버튼**: 카드 오른쪽 상단의 아이콘 버튼(`size-9`, `text-subtle hover:text-danger`, `aria-label` 필수). 확인창 없이 바로 삭제하고, 삭제 중에는 스피너, 실패하면 버튼 아래에 `text-xs text-danger`로 이유를 보여 준다.
 - **카테고리 배지**: `rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-medium text-muted`(다크에서는 `dark:bg-stone-800`). 미분류는 같은 모양에 글자만 "미분류".
-- **제목**: 한국어 제목, `mt-3 text-lg font-semibold leading-snug break-keep`. 제목은 3줄까지(`line-clamp-3`).
-- **요약**: `mt-2 text-[15px] leading-relaxed text-muted break-keep`. 요약은 최대 3줄이므로 자르지 않는다.
+- **제목**: 한국어 제목, `mt-4` + 2장의 카드 제목 스타일 + `break-keep`. 3줄까지(`line-clamp-3`). 원문을 새 탭으로 여는 링크이며 hover 때 액센트 밑줄을 보여 준다.
+- **요약**: `mt-4`. 문장(저장된 한 줄)마다 짧은 선 머리표를 단 목록으로 보여 준다(`space-y-2`). 최대 3문장이므로 자르지 않는다.
 - **하단 동작**: `mt-auto flex items-center justify-between border-t border-border pt-4`. 요약 길이가 달라도 하단이 카드 아래에 붙도록 카드 본문에 `flex-1`을 둔다.
-  - 왼쪽: '원문 보기 ↗' 링크(`text-sm text-subtle hover:text-foreground`), `target="_blank" rel="noopener noreferrer"`.
+  - 왼쪽: '원문 보기 ↗' 링크(`text-sm font-medium text-muted hover:text-foreground`), `target="_blank" rel="noopener noreferrer"`.
   - 오른쪽: '뉴스 저장' 버튼(보조 버튼).
 
 **저장 상태**
