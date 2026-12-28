@@ -7,7 +7,7 @@ const base =
 
 // ui.md 5장 버튼
 export const dialogButton = {
-  primary: `${base} bg-accent px-4 text-accent-foreground hover:bg-indigo-600`,
+  primary: `${base} bg-accent px-4 text-accent-foreground hover:bg-indigo-600 dark:hover:bg-indigo-300`,
   secondary: `${base} border border-border bg-surface px-3.5 text-foreground hover:bg-stone-50 dark:hover:bg-stone-800`,
   danger: `${base} bg-danger px-4 text-white hover:opacity-90`,
 };

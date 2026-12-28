@@ -137,7 +137,7 @@ export function CollectButton() {
       type="button"
       onClick={collect}
       disabled={state.isRunning}
-      className="inline-flex h-9 items-center gap-2 rounded-lg bg-accent px-4 text-sm font-medium text-accent-foreground hover:bg-indigo-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50"
+      className="inline-flex h-9 items-center gap-2 rounded-lg bg-accent px-4 text-sm font-medium text-accent-foreground hover:bg-indigo-600 dark:hover:bg-indigo-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50"
     >
       {isCollecting && <Spinner />}
       {isCollecting ? "가져오는 중…" : "뉴스 가져오기"}

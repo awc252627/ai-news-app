@@ -15,7 +15,7 @@
 
 ## 2. 디자인 토큰
 
-`globals.css`의 `@theme`에 아래 값을 정의한다. 다크 모드는 `prefers-color-scheme: dark`에서 같은 이름의 변수 값만 바꾼다.
+`globals.css`의 `@theme`에 아래 값을 정의한다. 다크 모드는 `<html class="dark">`일 때(`:root.dark`) 같은 이름의 변수 값만 바꾼다. Tailwind의 `dark:` 변형도 `@custom-variant`로 같은 클래스를 따른다. 클래스는 헤더 오른쪽 끝의 토글 버튼(`src/components/theme-toggle.tsx`)이 바꾸고 선택은 `localStorage`에 남긴다. 저장된 선택이 없으면 처음에는 시스템 설정을 따른다.
 
 ### 색
 
