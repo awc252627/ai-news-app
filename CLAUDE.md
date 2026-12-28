@@ -12,7 +12,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 PRD 9장의 구현 순서(로그인·접근 제한, DB 스키마와 기본 카테고리, RSS 수집, Claude 번역·요약·분류, 카드 목록·필터, 카테고리 관리·재분류, 노션 저장)는 코드로 구현되어 있다. PRD 10장의 완료 기준은 아직 체크되지 않았다.
 
-- 주 화면은 `/dashboard`다. 루트(`/`, `src/app/page.tsx`)는 임시 화면이다.
+- 주 화면은 `/dashboard`다. 루트(`/`, `src/app/page.tsx`)는 `/dashboard`로 리다이렉트한다.
 - 데이터 변경은 Route Handler 없이 Server Action(`src/app/dashboard/*actions.ts`)으로 한다.
 - UI 컴포넌트는 `src/components/`, DB 스키마는 `src/db/`, 로직은 `src/lib/`(`rss/`, `claude/`, `categories/`, `notion/`)에 있다.
 
