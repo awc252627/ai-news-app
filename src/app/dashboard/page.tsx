@@ -14,6 +14,7 @@ import { RetryButton } from "@/components/retry-button";
 import { ForbiddenNotice } from "@/components/forbidden-notice";
 import { SearchForm } from "@/components/search-form";
 import { SignInGate } from "@/components/sign-in-gate";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { getArticles, getDashboardData } from "@/lib/articles";
 import { getAccess } from "@/lib/auth";
 import {
@@ -80,6 +81,7 @@ async function DashboardContent({
           query={query}
         />
       </main>
+      <Footer />
     </CollectProvider>
   );
 }
@@ -146,10 +148,21 @@ function Header() {
         <div className="flex items-center gap-3">
           <CollectButton />
           <UserButton />
+          <ThemeToggle />
         </div>
         <CollectStatus />
       </div>
     </header>
+  );
+}
+
+function Footer() {
+  return (
+    <footer className="border-t border-border bg-surface">
+      <div className="mx-auto max-w-6xl px-4 py-6 text-xs text-subtle sm:px-6">
+        AI 뉴스 수집기 · TechCrunch, The Verge의 RSS를 Claude로 번역·요약해요.
+      </div>
+    </footer>
   );
 }
 
@@ -191,15 +204,17 @@ function DashboardSkeleton() {
   return (
     <>
       <header className="border-b border-border bg-surface">
-        <div className="mx-auto flex h-14 max-w-6xl items-center px-4 sm:px-6">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
           <span className="text-lg font-semibold tracking-tight">
             AI 뉴스 수집기
           </span>
+          <ThemeToggle />
         </div>
       </header>
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
         <ArticleGridSkeleton />
       </main>
+      <Footer />
     </>
   );
 }
